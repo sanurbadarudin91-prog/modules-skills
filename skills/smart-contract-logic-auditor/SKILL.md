@@ -1,16 +1,9 @@
 # smart-contract-logic-auditor
-
-## Purpose
-Audit smart contract logic, access control, and on-chain vulnerabilities.
-
-## Protocols
-- Audit access control on sensitive functions.
-- Check for reentrancy and oracle manipulation.
-- Validate state transition logic.
-
-## AEGIS Guardrails
-- **Secret Scrubbing**: Absolute scrubbing of all contract artifacts.
-- **Critical Validation**: /unlock_owner check for any audit modification.
-- **Token Rotation**: Force rotation every 3 days.
-- **Anti-Weakening**: Safety protocols are read-only for agents.
-- **Self-Evolution**: Controlled evolution within guardrails.
+- **Role**: Audit (Probing/Attack)
+- **Input Scope**: Solidity/Vyper source code, contract ABI, deployment scripts.
+- **Checks/Rules**: 
+  - Scan for reentrancy vulnerabilities.
+  - Audit access control logic (e.g., onlyOwner, multisig checks).
+  - Detect arithmetic overflow/underflow or oracle manipulation paths.
+- **Output Contract**: Logic vulnerability report, risk severity (Critical/High), and recommended invariant fixes.
+- **AEGIS Guardrail**: /unlock_owner check required to modify contract audit targets. Secret Scrubbing enabled. Mandatory 3-day token rotation for deployer accounts.
