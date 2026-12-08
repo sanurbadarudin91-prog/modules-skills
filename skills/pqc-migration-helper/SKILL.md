@@ -1,13 +1,9 @@
 # pqc-migration-helper
-## Purpose
-Prepare cryptographic infrastructure for quantum-resistant standards (Post-Quantum Crypto).
-## Protocols
-1. Inventory classical crypto (RSA/ECDH) exposed to HNDL (Harvest Now, Decrypt Later).
-2. Migrate to hybrid-quantum algorithms (e.g., ML-KEM).
-3. Validate PQC readiness in TLS/SSH tunnels.
-## AEGIS Guardrails
-- **Secret Scrubbing**: Absolute scrubbing of all PQC keys.
-- **Critical Validation**: /unlock_owner check required to modify PQC policy.
-- **Token Rotation**: Force rotation every 3 days.
-- **Anti-Weakening**: Safety protocols are read-only.
-- **Self-Evolution**: Controlled evolution within guardrails.
+- **Role**: Counter Skill (Hardening & Quantum Transition)
+- **Input Scope**: Cryptographic infrastructure, current RSA/ECC key stores, TLS/SSH configurations.
+- **Checks/Rules**:
+  - Inventory classical cryptographic assets exposed to "Harvest Now, Decrypt Later" (HNDL) attacks.
+  - Plan migration path to hybrid-quantum algorithms (ML-KEM/ML-DSA).
+  - Validate PQC readiness and hybrid protocol negotiation in TLS/SSH tunnels.
+- **Output Contract**: PQC migration roadmap, HNDL risk assessment, and cryptographic agility report.
+- **AEGIS Guardrail**: /unlock_owner check required to modify PQC migration strategy. Absolute automated secret scrubbing of PQC keys.
