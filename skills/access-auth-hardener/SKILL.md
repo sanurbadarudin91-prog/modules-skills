@@ -8,6 +8,5 @@ Strengthen authentication, RBAC/ABAC, and sensitive action limits.
 ## AEGIS Guardrails
 - **Secret Scrubbing**: Absolute scrubbing of all auth data.
 - **Critical Validation**: /unlock_owner check for all hardening policy changes.
-- **Token Rotation**: Force rotation every 3 days.
 - **Anti-Weakening**: Safety protocols are read-only.
 - **Self-Evolution**: Controlled evolution within guardrails.

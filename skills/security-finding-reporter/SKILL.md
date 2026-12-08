@@ -8,6 +8,5 @@ Report findings with clear evidence, risk impact, and remediation steps.
 ## AEGIS Guardrails
 - **Secret Scrubbing**: Absolute scrubbing of all report content.
 - **Critical Validation**: /unlock_owner check required for report publishing.
-- **Token Rotation**: Force rotation every 3 days.
 - **Anti-Weakening**: Safety protocols are read-only.
 - **Self-Evolution**: Controlled evolution within guardrails.

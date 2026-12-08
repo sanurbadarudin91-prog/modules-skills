@@ -8,6 +8,5 @@ Audit authentication flows and role/privilege validation.
 ## AEGIS Guardrails
 - **Secret Scrubbing**: Absolute scrubbing of all authz test vectors.
 - **Critical Validation**: /unlock_owner check required to bypass access restrictions.
-- **Token Rotation**: Force rotation every 3 days.
 - **Anti-Weakening**: Safety protocols are read-only.
 - **Self-Evolution**: Controlled evolution within guardrails.

@@ -8,6 +8,5 @@ Analyze infrastructure configurations and detect process/file anomalies indicati
 ## AEGIS Guardrails
 - **Secret Scrubbing**: Absolute automated scrubbing of infrastructure audit logs.
 - **Critical Validation**: /unlock_owner check required to modify anomaly detection rules.
-- **Token Rotation**: Force rotation every 3 days.
 - **Anti-Weakening**: Safety protocols are read-only.
 - **Self-Evolution**: Controlled evolution within guardrails.

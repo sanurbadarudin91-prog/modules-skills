@@ -6,15 +6,12 @@ subdomain: web3-security
 version: '1.0'
 ---
 # Smart Contract Design Patterns
-
 ## Overview
 Detects common design flaws that lead to contract vulnerabilities, including constructor issues, variable shadowing, and race conditions.
-
 ## Workflow
 1. **Naming**: Verify constructor name matches contract name (for versions <0.4.22).
 2. **Shadowing**: Check for variable shadowing in inheritance/scope.
 3. **Race Condition**: Ensure operations are not vulnerable to front-running.
-
 ## Security Rules
 - Use `constructor` keyword; never use functions as constructors.
 - Avoid variable shadowing across inheritance.

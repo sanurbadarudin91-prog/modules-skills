@@ -8,6 +8,5 @@ Restrict sensor/device permissions, isolate environments, and manage incident re
 ## AEGIS Guardrails
 - **Secret Scrubbing**: Absolute automated scrubbing of device state.
 - **Critical Validation**: /unlock_owner check required for isolation override.
-- **Token Rotation**: Force rotation every 3 days.
 - **Anti-Weakening**: Safety protocols are read-only.
 - **Self-Evolution**: Controlled evolution within guardrails.

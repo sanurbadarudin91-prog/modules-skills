@@ -6,15 +6,12 @@ subdomain: auth-security
 version: '1.0'
 ---
 # Detecting OAuth Token Theft
-
 ## Overview
 Adversaries abuse stolen OAuth tokens to bypass MFA and impersonate users.
-
 ## Workflow
 1. **Log**: Analyze Entra ID/Okta sign-in logs.
 2. **Detect**: Flag impossible travel, anomalous session IDs, and user-agent mismatches.
 3. **Response**: Revoke session, disable account, audit application consents.
-
 ## Security Rules
 - Implement Token Binding (DPoP/CA).
 - Enforce phishing-resistant MFA.

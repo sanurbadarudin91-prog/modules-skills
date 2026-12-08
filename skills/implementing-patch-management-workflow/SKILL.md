@@ -26,27 +26,20 @@ mitre_attack:
 - T1068
 ---
 # Implementing Patch Management Workflow
-
 ## Overview
 Patch management is the systematic process of identifying, testing, deploying, and verifying software updates to remediate vulnerabilities across an organization's IT infrastructure. An effective patch management workflow reduces the attack surface while minimizing operational disruption through structured testing, approval gates, and phased rollouts.
-
-
 ## When to Use
-
 - When deploying or configuring implementing patch management workflow capabilities in your environment
 - When establishing security controls aligned to compliance requirements
 - When building or improving security architecture for this domain
 - When conducting security assessments that require this implementation
-
 ## Prerequisites
 - Vulnerability scan results identifying missing patches
 - Patch management tools (WSUS, SCCM/MECM, Ansible, Intune, Jamf)
 - Test environment mirroring production
 - Change management process (ITIL or equivalent)
 - Asset inventory with OS and application versions
-
 ## Core Concepts
-
 ### Patch Lifecycle Phases
 1. **Discovery**: Identify available patches from vendors and vulnerability scans
 2. **Assessment**: Evaluate patch applicability and risk
@@ -56,7 +49,6 @@ Patch management is the systematic process of identifying, testing, deploying, a
 6. **Deployment**: Phased rollout to production systems
 7. **Verification**: Confirm successful installation and no regressions
 8. **Reporting**: Document compliance metrics and exceptions
-
 ### Patch Categories
 - **Security Patches**: Address CVEs and security vulnerabilities
 - **Critical Updates**: Non-security bug fixes affecting stability
@@ -64,7 +56,6 @@ Patch management is the systematic process of identifying, testing, deploying, a
 - **Feature Updates**: New functionality (Windows feature updates, etc.)
 - **Firmware Updates**: BIOS/UEFI, NIC, storage controller firmware
 - **Third-Party Patches**: Adobe, Java, Chrome, Firefox, etc.
-
 ### Deployment Rings (Phased Rollout)
 | Ring | Environment | % of Fleet | Soak Time | Purpose |
 |------|------------|------------|-----------|---------|
@@ -73,23 +64,18 @@ Patch management is the systematic process of identifying, testing, deploying, a
 | Ring 2 | Business Pilot | 15% | 5-7 days | Broader compatibility |
 | Ring 3 | General Deployment | 50% | 7-14 days | Main rollout |
 | Ring 4 | Mission Critical | 30% | After Ring 3 | Final deployment |
-
 ## Workflow
-
 ### Step 1: Configure Patch Sources
-
 ```bash
 # WSUS (Windows Server Update Services)
 # Configure WSUS server to sync with Microsoft Update
 # Via PowerShell on WSUS server:
 Install-WindowsFeature -Name UpdateServices -IncludeManagementTools
 & "C:\Program Files\Update Services\Tools\WsusUtil.exe" postinstall CONTENT_DIR=D:\WSUS
-
 # Configure GPO for WSUS clients
 # Computer Configuration > Administrative Templates > Windows Components > Windows Update
 # Specify intranet Microsoft update service location: http://wsus-server:8530
 ```
-
 ```yaml
 # Ansible: Configure patch repositories for Linux
 # roles/patch-management/tasks/configure_repos.yml
@@ -102,22 +88,18 @@ Install-WindowsFeature -Name UpdateServices -IncludeManagementTools
     gpgcheck: yes
     gpgkey: file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
     enabled: yes
-
 - name: Configure Ubuntu patch sources
   apt_repository:
     repo: "deb https://apt-mirror.corp.local/ubuntu {{ ansible_distribution_release }}-security main"
     state: present
   when: ansible_os_family == "Debian"
 ```
-
 ### Step 2: Automated Patch Assessment
-
 ```python
 # patch_assessment.py - Correlate vulnerability scans with available patches
 import subprocess
 import platform
 import json
-
 def get_windows_pending_patches():
     """Query Windows Update for pending patches via PowerShell."""
     ps_cmd = """
@@ -140,12 +122,10 @@ def get_windows_pending_patches():
         capture_output=True, text=True, timeout=120
     )
     return json.loads(result.stdout) if result.stdout.strip() else []
-
 def get_linux_pending_patches():
     """Query package manager for available security updates."""
     if platform.system() != "Linux":
         return []
-
     # Try apt (Debian/Ubuntu)
     try:
         result = subprocess.run(
@@ -164,7 +144,6 @@ def get_linux_pending_patches():
         return packages
     except FileNotFoundError:
         pass
-
     # Try yum/dnf (RHEL/CentOS)
     try:
         result = subprocess.run(
@@ -185,9 +164,7 @@ def get_linux_pending_patches():
     except FileNotFoundError:
         return []
 ```
-
 ### Step 3: Patch Testing Automation
-
 ```yaml
 # Ansible playbook: test_patches.yml
 ---
@@ -196,7 +173,6 @@ def get_linux_pending_patches():
   become: yes
   vars:
     rollback_snapshot: "pre-patch-{{ ansible_date_time.date }}"
-
   tasks:
     - name: Create VM snapshot before patching
       community.vmware.vmware_guest_snapshot:
@@ -208,7 +184,6 @@ def get_linux_pending_patches():
         snapshot_name: "{{ rollback_snapshot }}"
         state: present
       delegate_to: localhost
-
     - name: Apply security patches (RHEL/CentOS)
       dnf:
         name: "*"
@@ -217,7 +192,6 @@ def get_linux_pending_patches():
         update_cache: yes
       when: ansible_os_family == "RedHat"
       register: patch_result
-
     - name: Apply security patches (Ubuntu/Debian)
       apt:
         upgrade: dist
@@ -225,23 +199,18 @@ def get_linux_pending_patches():
         only_upgrade: yes
       when: ansible_os_family == "Debian"
       register: patch_result
-
     - name: Reboot if required
       reboot:
         reboot_timeout: 600
         msg: "Rebooting for patch installation"
       when: patch_result.changed
-
     - name: Run post-patch validation
       include_tasks: validate_services.yml
-
     - name: Report patch results
       debug:
         msg: "Patching {{ 'succeeded' if patch_result.changed else 'no updates' }} on {{ inventory_hostname }}"
 ```
-
 ### Step 4: Production Deployment
-
 ```yaml
 # deploy_patches.yml - Phased production rollout
 ---
@@ -257,7 +226,6 @@ def get_linux_pending_patches():
       pause:
         hours: 48
       run_once: true
-
 - name: Ring 2 - Business Pilot
   hosts: ring2_hosts
   serial: "20%"
@@ -266,7 +234,6 @@ def get_linux_pending_patches():
   tasks:
     - import_tasks: apply_patches.yml
     - import_tasks: validate_services.yml
-
 - name: Ring 3 - General Deployment
   hosts: ring3_hosts
   serial: "10%"
@@ -276,19 +243,15 @@ def get_linux_pending_patches():
     - import_tasks: apply_patches.yml
     - import_tasks: validate_services.yml
 ```
-
 ### Step 5: Verification and Reporting
-
 Run a post-patch vulnerability scan to confirm patch installation:
 ```bash
 # Trigger post-patch verification scan
 curl -k -X POST "https://nessus:8834/scans/$VERIFY_SCAN_ID/launch" \
   -H "X-Cookie: token=$TOKEN"
-
 # Compare pre-patch and post-patch results
 # Expecting reduction in vulnerabilities matching deployed patches
 ```
-
 ## Patch Management SLAs
 | Severity | SLA (Internet-Facing) | SLA (Internal) | SLA (Air-Gapped) |
 |----------|----------------------|----------------|-------------------|
@@ -296,7 +259,6 @@ curl -k -X POST "https://nessus:8834/scans/$VERIFY_SCAN_ID/launch" \
 | High (CVSS 7-8.9) | 7 days | 14 days | 30 days |
 | Medium (CVSS 4-6.9) | 30 days | 30 days | 60 days |
 | Low (CVSS 0.1-3.9) | 90 days | 90 days | 90 days |
-
 ## Best Practices
 1. Maintain current asset inventory to ensure complete patch coverage
 2. Test all patches in a non-production environment before deployment
@@ -306,7 +268,6 @@ curl -k -X POST "https://nessus:8834/scans/$VERIFY_SCAN_ID/launch" \
 6. Automate where possible to reduce manual effort and human error
 7. Maintain exception documentation for systems that cannot be patched
 8. Include third-party application patching (not just OS patches)
-
 ## Common Pitfalls
 - Patching only operating systems and ignoring third-party applications
 - No rollback plan if patches cause service disruption
@@ -314,7 +275,6 @@ curl -k -X POST "https://nessus:8834/scans/$VERIFY_SCAN_ID/launch" \
 - Manual patch processes that cannot scale
 - No post-patch verification to confirm successful installation
 - Ignoring firmware and BIOS updates
-
 ## Related Skills
 - prioritizing-vulnerabilities-with-cvss-scoring
 - implementing-vulnerability-remediation-sla

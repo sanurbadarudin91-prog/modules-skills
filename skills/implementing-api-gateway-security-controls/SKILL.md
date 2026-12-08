@@ -31,34 +31,25 @@ mitre_attack:
 - T1530
 ---
 # Implementing API Gateway Security Controls
-
 ## When to Use
-
 - Deploying a centralized authentication and authorization layer for microservice APIs
 - Implementing rate limiting, throttling, and quota management across all API endpoints
 - Configuring request/response validation against OpenAPI specifications at the gateway level
 - Setting up TLS termination, mutual TLS, and certificate management for API traffic
 - Integrating WAF rules with the API gateway to block injection, XSS, and known attack patterns
-
 **Do not use** as the sole security layer. API gateways provide defense in depth but backend services must also validate authorization and input.
-
 ## Prerequisites
-
 - API gateway platform selected and deployed (Kong, AWS API Gateway, Azure APIM, or Apigee)
 - OpenAPI/Swagger specifications for all backend APIs
 - TLS certificates for the gateway domain
 - Identity provider (IdP) configured for OAuth2/OIDC (Okta, Auth0, Azure AD)
 - Monitoring and logging infrastructure (CloudWatch, Datadog, ELK)
 - Backend service endpoints registered and reachable from the gateway
-
 ## Workflow
-
 ### Step 1: Kong Gateway Security Configuration
-
 ```yaml
 # kong.yml - Declarative Kong configuration with security plugins
 _format_version: "3.0"
-
 services:
   - name: user-service
     url: http://user-service:8080
@@ -73,7 +64,6 @@ services:
           - PATCH
           - DELETE
         strip_path: false
-
 plugins:
   # 1. Authentication: JWT validation
   - name: jwt
@@ -85,7 +75,6 @@ plugins:
       claims_to_verify:
         - exp
       maximum_expiration: 3600  # Max 1 hour token TTL
-
   # 2. Rate Limiting
   - name: rate-limiting
     config:
@@ -97,13 +86,11 @@ plugins:
       fault_tolerant: true
       hide_client_headers: false
       limit_by: credential  # Per-user, not per-IP
-
   # 3. Request Size Limiting
   - name: request-size-limiting
     config:
       allowed_payload_size: 1  # 1 MB max
       size_unit: megabytes
-
   # 4. IP Restriction (admin endpoints)
   - name: ip-restriction
     service: admin-service
@@ -111,7 +98,6 @@ plugins:
       allow:
         - 10.0.0.0/8
         - 172.16.0.0/12
-
   # 5. Bot Detection
   - name: bot-detection
     config:
@@ -120,7 +106,6 @@ plugins:
         - "nikto"
         - "nmap"
         - "masscan"
-
   # 6. CORS Configuration
   - name: cors
     config:
@@ -137,7 +122,6 @@ plugins:
         - Content-Type
       credentials: true
       max_age: 3600
-
   # 7. Response Transformer - Remove sensitive headers
   - name: response-transformer
     config:
@@ -152,15 +136,11 @@ plugins:
           - "Strict-Transport-Security: max-age=31536000; includeSubDomains"
           - "Content-Security-Policy: default-src 'none'"
 ```
-
 ### Step 2: AWS API Gateway Security Configuration
-
 ```python
 import boto3
 import json
-
 apigw = boto3.client('apigatewayv2')
-
 # Create API with mutual TLS
 api_response = apigw.create_api(
     Name='secure-api',
@@ -168,7 +148,6 @@ api_response = apigw.create_api(
     DisableExecuteApiEndpoint=True,  # Force custom domain
 )
 api_id = api_response['ApiId']
-
 # Configure authorizer (JWT with Cognito)
 authorizer = apigw.create_authorizer(
     ApiId=api_id,
@@ -180,7 +159,6 @@ authorizer = apigw.create_authorizer(
         'Issuer': 'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_xxxxx'
     }
 )
-
 # Create route with authorizer
 apigw.create_route(
     ApiId=api_id,
@@ -188,7 +166,6 @@ apigw.create_route(
     AuthorizerId=authorizer['AuthorizerId'],
     AuthorizationType='JWT',
 )
-
 # Configure throttling
 apigw.create_stage(
     ApiId=api_id,
@@ -213,7 +190,6 @@ apigw.create_stage(
         })
     }
 )
-
 # WAF association
 waf = boto3.client('wafv2')
 web_acl = waf.create_web_acl(
@@ -261,9 +237,7 @@ web_acl = waf.create_web_acl(
     }
 )
 ```
-
 ### Step 3: Request Validation with OpenAPI Schema
-
 ```yaml
 # Kong OAS Validation Plugin configuration
 plugins:
@@ -303,28 +277,23 @@ plugins:
       validate_request_uri_params: true
       verbose_response: false  # Do not expose schema details in errors
 ```
-
 ### Step 4: Mutual TLS Configuration
-
 ```bash
 # Generate CA and client certificates for mTLS
 # 1. Create CA
 openssl genrsa -out ca.key 4096
 openssl req -new -x509 -key ca.key -out ca.crt -days 365 \
     -subj "/CN=API Gateway CA/O=Example Corp"
-
 # 2. Create client certificate
 openssl genrsa -out client.key 2048
 openssl req -new -key client.key -out client.csr \
     -subj "/CN=api-client/O=Example Corp"
 openssl x509 -req -in client.csr -CA ca.crt -CAkey ca.key \
     -CAcreateserial -out client.crt -days 365
-
 # Kong mTLS configuration
 # Upload CA certificate to Kong
 curl -X POST http://kong-admin:8001/ca_certificates \
     -F "cert=@ca.crt"
-
 # Enable mTLS plugin
 curl -X POST http://kong-admin:8001/services/user-service/plugins \
     --data "name=mtls-auth" \
@@ -332,16 +301,12 @@ curl -X POST http://kong-admin:8001/services/user-service/plugins \
     --data "config.revocation_check_mode=SKIP" \
     --data "config.authenticated_group_by=CN"
 ```
-
 ### Step 5: Logging and Monitoring Configuration
-
 ```python
 # CloudWatch monitoring for API security events
 import boto3
-
 cloudwatch = boto3.client('cloudwatch')
 logs = boto3.client('logs')
-
 # Create metric filters for security events
 security_filters = [
     {
@@ -365,7 +330,6 @@ security_filters = [
         'metric': 'LargeResponseCount'
     },
 ]
-
 for sf in security_filters:
     logs.put_metric_filter(
         logGroupName='api-access-logs',
@@ -378,7 +342,6 @@ for sf in security_filters:
             'defaultValue': 0
         }]
     )
-
 # Create alarm for unusual 401/403 spike
 cloudwatch.put_metric_alarm(
     AlarmName='API-UnauthorizedAccessSpike',
@@ -393,9 +356,7 @@ cloudwatch.put_metric_alarm(
     AlarmDescription='More than 100 unauthorized access attempts in 5 minutes'
 )
 ```
-
 ## Key Concepts
-
 | Term | Definition |
 |------|------------|
 | **API Gateway** | Centralized entry point for all API traffic that enforces authentication, authorization, rate limiting, and request validation before routing to backend services |
@@ -404,21 +365,15 @@ cloudwatch.put_metric_alarm(
 | **Mutual TLS (mTLS)** | Two-way TLS authentication where both the client and server present certificates, providing strong identity verification for API-to-API communication |
 | **WAF Integration** | Web Application Firewall rules applied at the API gateway to block common attack patterns (SQLi, XSS, path traversal) |
 | **OAuth2/OIDC** | Token-based authentication protocols where the gateway validates JWT tokens against an identity provider before allowing access |
-
 ## Tools & Systems
-
 - **Kong Gateway**: Open-source API gateway with extensive plugin ecosystem for security, rate limiting, and authentication
 - **AWS API Gateway**: Managed API gateway service with built-in throttling, WAF integration, and Lambda authorizers
 - **Azure API Management**: Enterprise API gateway with policy-based security, developer portal, and Azure AD integration
 - **Apigee (Google Cloud)**: API management platform with threat protection, quota management, and API analytics
 - **Envoy Proxy**: High-performance proxy used as API gateway in service mesh architectures with extensive filter chain
-
 ## Common Scenarios
-
 ### Scenario: Securing a Microservice API with Kong Gateway
-
 **Context**: A company is migrating from a monolithic API to microservices. Each microservice has its own REST API. The security team needs to implement centralized authentication, rate limiting, and request validation without modifying each service.
-
 **Approach**:
 1. Deploy Kong Gateway as the single entry point, routing traffic to 8 backend microservices
 2. Configure JWT validation plugin to verify tokens against the company's Keycloak IdP
@@ -428,25 +383,19 @@ cloudwatch.put_metric_alarm(
 6. Set up response transformer to remove Server and X-Powered-By headers and add security headers
 7. Integrate with AWS WAF for SQL injection and XSS protection rules
 8. Configure access logging to CloudWatch with security metric filters and alerting
-
 **Pitfalls**:
 - Relying solely on the gateway for authorization when backend services also need to verify permissions
 - Not configuring rate limiting per authenticated user (per-IP only allows attackers to bypass with IP rotation)
 - Using verbose error responses from the gateway that reveal internal service architecture
 - Not testing the gateway configuration with security tools after deployment
 - Missing mutual TLS between the gateway and backend services, allowing direct backend access
-
 ## Output Format
-
 ```
 ## API Gateway Security Configuration Report
-
 **Gateway**: Kong 3.5 (Kubernetes deployment)
 **Backend Services**: 8 microservices
 **Date**: 2024-12-15
-
 ### Security Controls Implemented
-
 | Control | Plugin/Feature | Configuration |
 |---------|---------------|---------------|
 | Authentication | JWT Plugin | Cognito IdP, 1-hour max TTL |
@@ -457,9 +406,7 @@ cloudwatch.put_metric_alarm(
 | WAF | AWS WAF | SQLi, XSS, rate-based rules |
 | Headers | Response Transformer | Server header removed, security headers added |
 | Logging | HTTP Log Plugin | CloudWatch, security metric filters |
-
 ### Verification Results
-
 - JWT validation: Expired/invalid tokens correctly rejected (tested 50 payloads)
 - Rate limiting: Enforced at 60 req/min, 429 returned with Retry-After header
 - Request validation: Malformed requests rejected with 400 (tested 30 invalid payloads)

@@ -8,6 +8,5 @@ Analyze WAF/proxy (Cloudflare) behaviors, bypass attempts, and rate-limit thresh
 ## AEGIS Guardrails
 - **Secret Scrubbing**: Scrub all headers/proxy info in analysis.
 - **Critical Validation**: /unlock_owner check required to modify WAF testing rules.
-- **Token Rotation**: Force rotation every 3 days.
 - **Anti-Weakening**: Safety protocols are read-only.
 - **Self-Evolution**: Controlled evolution within guardrails.

@@ -8,6 +8,5 @@ Examine device interfaces, network exposure, and IoT configuration to minimize a
 ## AEGIS Guardrails
 - **Secret Scrubbing**: Absolute automated scrubbing of I/O exposure reports.
 - **Critical Validation**: /unlock_owner check required to modify audit scope.
-- **Token Rotation**: Force rotation every 3 days.
 - **Anti-Weakening**: Safety protocols are read-only.
 - **Self-Evolution**: Controlled evolution within guardrails.
