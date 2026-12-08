@@ -8,6 +8,5 @@ Minimize sensitive data exposure in API responses, error messages, and logs.
 ## AEGIS Guardrails
 - **Secret Scrubbing**: Absolute scrubbing of all sensitive response content.
 - **Critical Validation**: /unlock_owner check required for minimization rule overrides.
-- **Token Rotation**: Force rotation every 3 days.
 - **Anti-Weakening**: Safety protocols are read-only.
 - **Self-Evolution**: Controlled evolution within guardrails.

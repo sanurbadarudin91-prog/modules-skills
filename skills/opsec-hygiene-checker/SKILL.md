@@ -8,6 +8,5 @@ Ensure operational cleanliness, isolation, and leak prevention.
 ## AEGIS Guardrails
 - **Secret Scrubbing**: Absolute scrubbing of all traces.
 - **Critical Validation**: /unlock_owner check for environment modification.
-- **Token Rotation**: Force rotation every 3 days.
 - **Anti-Weakening**: Safety protocols are read-only.
 - **Self-Evolution**: Controlled evolution within guardrails.

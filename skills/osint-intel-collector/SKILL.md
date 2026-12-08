@@ -8,6 +8,5 @@ Collect public info and CVE context to establish an initial attack surface profi
 ## AEGIS Guardrails
 - **Secret Scrubbing**: Absolute scrubbing of all OSINT data.
 - **Critical Validation**: /unlock_owner check required to modify mapping rules.
-- **Token Rotation**: Force rotation every 3 days.
 - **Anti-Weakening**: Safety protocols are read-only.
 - **Self-Evolution**: Controlled evolution within guardrails.

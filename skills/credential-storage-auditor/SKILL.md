@@ -8,6 +8,5 @@ Assess credential handling, hashing, and storage security.
 ## AEGIS Guardrails
 - **Secret Scrubbing**: Absolute scrubbing of all credential findings.
 - **Critical Validation**: /unlock_owner check required to modify credential audit tools.
-- **Token Rotation**: Force rotation every 3 days.
 - **Anti-Weakening**: Safety protocols are read-only.
 - **Self-Evolution**: Controlled evolution within guardrails.

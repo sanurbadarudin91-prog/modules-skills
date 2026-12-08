@@ -8,6 +8,5 @@ Identify data leakage in API responses, improper input validation, and storage m
 ## AEGIS Guardrails
 - **Secret Scrubbing**: Absolute scrubbing of all API responses.
 - **Critical Validation**: /unlock_owner check required to modify audit scope.
-- **Token Rotation**: Force rotation every 3 days.
 - **Anti-Weakening**: Safety protocols are read-only.
 - **Self-Evolution**: Controlled evolution within guardrails.

@@ -6,15 +6,12 @@ subdomain: web3-security
 version: '1.0'
 ---
 # Smart Contract Access Control Review
-
 ## Overview
 Ensures only authorized actors can invoke sensitive functions. Improper access control is a leading cause of contract exploitation (e.g., unauthorized funds withdrawal).
-
 ## Workflow
 1. **Identify**: Map all functions, state-changing actions, and roles.
 2. **Review**: Verify implementation of authorization logic.
 3. **Emergency**: Audit pause mechanisms.
-
 ## Security Rules
 - Enforce strict role-based or ownership validation on all sensitive functions (use OpenZeppelin standard `AccessControl` or `Ownable`).
 - Validate the caller (`msg.sender`) before all critical state changes.

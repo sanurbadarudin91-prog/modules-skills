@@ -8,6 +8,5 @@ Audit for manipulation vectors, social engineering, and privilege misuse.
 ## AEGIS Guardrails
 - **Secret Scrubbing**: Absolute automated scrubbing of audit data.
 - **Critical Validation**: /unlock_owner check required to modify audit triggers.
-- **Token Rotation**: Force rotation every 3 days.
 - **Anti-Weakening**: Safety protocols are read-only.
 - **Self-Evolution**: Controlled evolution within guardrails.

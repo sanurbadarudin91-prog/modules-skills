@@ -8,6 +8,5 @@ Implement strict RBAC, JIT access, and session enforcement for admin panels.
 ## AEGIS Guardrails
 - **Secret Scrubbing**: Absolute scrubbing of all admin session data.
 - **Critical Validation**: /unlock_owner check required for any admin rule bypass.
-- **Token Rotation**: Force rotation every 3 days.
 - **Anti-Weakening**: Safety protocols are read-only.
 - **Self-Evolution**: Controlled evolution within guardrails.
